@@ -364,7 +364,7 @@ document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(fu
 
 
 <section class="panel" id="accountPage" style="display:none">
- <div class="head account-page-head"><div><h2>حسابي</h2><div class="muted">إدارة إعلاناتك وطلباتك</div></div><button class="btn alt tiny" id="accountBackHome" type="button">← رجوع للموقع الرئيسي</button></div>
+ <div class="head account-page-head"><div><h2>حسابي</h2><div class="muted">إدارة إعلاناتك وطلباتك</div></div></div>
  <div id="accountAuth">
   <div class="grid2">
    <form id="accountLogin"><h3>تسجيل الدخول</h3><label>البريد الإلكتروني</label><input id="accountEmail" type="email" required autocomplete="email"><label>كلمة المرور</label><input id="accountPassword" type="password" required autocomplete="current-password"><button class="btn gold" style="margin-top:12px">دخول</button><div class="status" id="accountLoginStatus"></div></form>
@@ -634,7 +634,6 @@ async function refreshAccount(){
 $("myOrders").addEventListener("submit",async e=>{const form=e.target.closest("[data-review-order]");if(!form)return;e.preventDefault();const orderId=form.dataset.reviewOrder,submit=form.querySelector("button[type=submit]"),status=form.querySelector("[data-review-status]");submit.disabled=true;status.textContent="جاري إرسال التقييم...";try{const {data:order,error:oe}=await db.from("market_orders").select("id,profile_id,status").eq("id",orderId).eq("buyer_user_id",user.id).single();if(oe)throw oe;if(order.status!=="completed")throw Error("يمكن تقييم الطلبات المكتملة فقط.");const {data:seller,error:se}=await db.from("seller_private_details").select("user_id").eq("profile_id",order.profile_id).single();if(se)throw se;if(!seller?.user_id)throw Error("لا يمكن تحديد حساب البائع لهذا الإعلان.");const {error}=await db.from("seller_reviews").insert({order_id:order.id,profile_id:order.profile_id,seller_user_id:seller.user_id,reviewer_user_id:user.id,rating:Number(form.rating.value),comment:form.comment.value.trim()});if(error)throw error;status.textContent="تم إرسال تقييمك بنجاح.";status.className="status ok";await refreshAccount();await loadPublic()}catch(err){status.textContent="تعذر إرسال التقييم: "+(err.message||"خطأ غير معروف")}finally{submit.disabled=false}});
 }
 document.querySelectorAll("[data-open-account]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();showAccountPage();refreshAccount()}));
-document.getElementById("accountBackHome").addEventListener("click",()=>{location.href=location.pathname;});
 document.querySelectorAll("[data-open-add]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();showAddPage()}));
 $("accountLogin").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("accountEmail").value.trim(),password:$("accountPassword").value});if(error){msg("accountLoginStatus",error.message);return}msg("accountLoginStatus","تم تسجيل الدخول",true);await refreshAccount()});
 $("accountSignup").addEventListener("submit",async e=>{e.preventDefault();const {data,error}=await db.auth.signUp({email:$("signupEmail").value.trim(),password:$("signupPassword").value,options:{emailRedirectTo:location.origin+location.pathname}});if(error){msg("accountSignupStatus",error.message);return}if(data.session){msg("accountSignupStatus","تم إنشاء الحساب بنجاح",true);await refreshAccount()}else msg("accountSignupStatus","تم إنشاء الحساب. افتح رسالة التأكيد في بريدك ثم سجّل الدخول.",true)});
@@ -740,8 +739,16 @@ document.addEventListener("click",e=>{
  if(link)openAddListing(e);
 });
 window.addEventListener("popstate",()=>{
- const initialParams=new URLSearchParams(location.search); if(initialParams.get("add")==="1")activateAddMode(); if(initialParams.get("account")==="1"){document.body.classList.add("account-mode");$("accountPage").style.display="block";document.querySelectorAll("main.wrap>section,main.wrap>.hero-showcase,main.wrap>.trust-strip,main.wrap>.action-tiles").forEach(x=>{if(x.id!=="accountPage")x.style.display="none"});refreshAccount();}
- else{document.body.classList.remove("add-mode");document.documentElement.classList.remove("add-page");document.title="Last War Market";}
+ const params=new URLSearchParams(location.search);
+ if(params.get("add")==="1"){document.body.classList.remove("account-mode");$("accountPage").style.display="none";activateAddMode();return;}
+ if(params.get("account")==="1"){
+  document.body.classList.remove("add-mode");document.documentElement.classList.remove("add-page");document.body.classList.add("account-mode");$("accountPage").style.display="block";
+  document.querySelectorAll("main.wrap>section,main.wrap>.hero-showcase,main.wrap>.trust-strip,main.wrap>.action-tiles").forEach(x=>{if(x.id!=="accountPage")x.style.display="none"});
+  refreshAccount();return;
+ }
+ document.body.classList.remove("account-mode","add-mode","admin-mode");document.documentElement.classList.remove("add-page");$("accountPage").style.display="none";
+ document.querySelectorAll("main.wrap>section,main.wrap>.hero-showcase,main.wrap>.trust-strip,main.wrap>.action-tiles").forEach(x=>{x.style.display="";});
+ document.title="Last War Market";
 });
 if(new URLSearchParams(location.search).get("add")==="1")activateAddMode();
 const adminMode=new URLSearchParams(location.search).get("admin")==="1";
@@ -1190,11 +1197,10 @@ footer{background:#e5f1fc!important;color:#456887!important}
  #publicCards .body{padding:8px 10px 11px!important}
 }
 
-/* Account page compact listing cards and return navigation */
+/* Account page compact listing cards */
 body.account-mode main.wrap{max-width:1180px!important;padding:14px!important}
 body.account-mode #accountPage{padding:18px!important;border-radius:20px!important}
-.account-page-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;margin-bottom:16px!important}
-#accountBackHome{white-space:nowrap!important;min-height:40px!important}
+.account-page-head{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;flex-wrap:wrap!important;margin-bottom:16px!important}
 #myListings{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(245px,1fr))!important;gap:12px!important;align-items:start!important}
 .owned-listing-card{min-width:0!important;overflow:hidden!important;border:1px solid #c9def1!important;border-radius:16px!important;background:#fff!important;box-shadow:0 5px 16px #174f7b12!important}
 .owned-listing-photo{height:155px!important;position:relative!important;background:#10263b!important;overflow:hidden!important}
