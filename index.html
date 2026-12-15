@@ -1161,4 +1161,24 @@ footer{background:#e5f1fc!important;color:#456887!important}
 #publicCards .empty{background:#f3f9ff!important;color:#587895!important;border-color:#bfd8ee!important}
 @media(max-width:720px){#publicCards{grid-template-columns:1fr!important}#publicCards .gallery,#publicCards .gallery img{height:190px!important}.tools{grid-template-columns:1fr 1fr!important}}
 @media(min-width:721px) and (max-width:1050px){#publicCards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* Larger listing photo, more compact card information */
+#publicCards .gallery{height:310px!important;min-height:310px!important;aspect-ratio:auto!important}
+#publicCards .gallery img{height:100%!important;object-fit:contain!important}
+#publicCards .body{padding:9px 11px 12px!important}
+#publicCards .body h3{font-size:15px!important;line-height:1.3!important;margin-bottom:3px!important}
+#publicCards .body .muted{font-size:10px!important;line-height:1.35!important}
+#publicCards .stats{gap:6px!important;margin:8px 0!important}
+#publicCards .stat{padding:6px 8px!important;border-radius:9px!important}
+#publicCards .stat span{font-size:9px!important}
+#publicCards .stat b{font-size:13px!important}
+#publicCards .body>p{font-size:10px!important;line-height:1.35!important;margin:5px 0!important}
+#publicCards .row{gap:6px!important;margin-top:8px!important}
+#publicCards .row .btn{min-height:35px!important;padding:7px 8px!important;font-size:11px!important;border-radius:9px!important}
+#publicCards .feature-tag,#publicCards .sold-tag{font-size:9px!important;padding:2px 6px!important}
+@media(max-width:720px){
+ #publicCards .gallery{height:280px!important;min-height:280px!important;aspect-ratio:auto!important}
+ #publicCards .gallery img{height:100%!important}
+ #publicCards .body{padding:8px 10px 11px!important}
+}
 </style>
