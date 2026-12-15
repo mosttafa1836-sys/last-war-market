@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101116"><meta name="description" content="Last War Market — سوق بيع وشراء حسابات Last War بإدارة ووساطة آمنة."><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/favicon.svg"><title>Last War Market</title>
+<meta name="theme-color" content="#edf6ff"><meta name="description" content="Last War Market — سوق بيع وشراء حسابات Last War بإدارة ووساطة آمنة."><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/favicon.svg"><title>Last War Market</title>
 <style>
 :root{--bg:#0b0e13;--panel:#171c25;--panel2:#202735;--line:#303a49;--red:#b92738;--gold:#dfb65f;--txt:#f5f6f8;--muted:#aeb6c3;--green:#53bd89}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#35151d 0,transparent 36%),var(--bg);color:var(--txt);font-family:Tahoma,Arial,sans-serif;line-height:1.6}
@@ -276,7 +276,15 @@ body.account-mode main.wrap>section.panel#accountPage{display:block!important;vi
 .compare-row>b{color:#f4c76a}.compare-row>span{text-align:center}
 @media(max-width:520px){.compare-dialog{padding:12px!important}.compare-row{grid-template-columns:68px minmax(0,1fr) minmax(0,1fr);gap:5px;font-size:12px}.compare-row>*{padding:9px 5px}.compare-toolbar{gap:6px}.compare-toolbar .muted{flex:1 1 100%}}
 </style>
-<style>.photo-lightbox{width:min(96vw,1100px);max-width:96vw;max-height:94vh;padding:12px;border:1px solid #9ccff2;border-radius:18px;background:rgba(8,30,52,.97);color:#fff}.photo-lightbox::backdrop{background:rgba(0,12,28,.82);backdrop-filter:blur(5px)}.photo-lightbox img{display:block;max-width:100%;max-height:82vh;width:auto;height:auto;object-fit:contain;margin:10px auto 0;border-radius:10px}.photo-lightbox button{display:block;margin-left:auto}.gallery img,.review-gallery img,#detailMainPhoto,#detailThumbs img{cursor:zoom-in}.owner-edit-form{margin-top:12px;padding:12px;border:1px solid #c5def5;border-radius:12px;background:#f3f9ff}</style></head>
+<style>.photo-lightbox{width:min(96vw,1100px);max-width:96vw;max-height:94vh;padding:12px;border:1px solid #9ccff2;border-radius:18px;background:rgba(8,30,52,.97);color:#fff}.photo-lightbox::backdrop{background:rgba(0,12,28,.82);backdrop-filter:blur(5px)}.photo-lightbox img{display:block;max-width:100%;max-height:82vh;width:auto;height:auto;object-fit:contain;margin:10px auto 0;border-radius:10px}.photo-lightbox button{display:block;margin-left:auto}.gallery img,.review-gallery img,#detailMainPhoto,#detailThumbs img{cursor:zoom-in}.owner-edit-form{margin-top:12px;padding:12px;border:1px solid #c5def5;border-radius:12px;background:#f3f9ff}</style><style id="lwm-final-first-paint">
+html,body{background:#edf6ff!important;color:#123b63!important}
+html.lwm-booting body{visibility:hidden!important}
+</style>
+<script>
+document.documentElement.classList.add("lwm-booting");
+document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){document.documentElement.classList.remove("lwm-booting")})},{once:true});
+</script>
+</head>
 <body>
 <header><div class="wrap"><nav class="topnav">
 <button class="round-icon" id="menuToggle" aria-label="القائمة">☰</button>
