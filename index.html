@@ -284,6 +284,32 @@ html.lwm-booting body{visibility:hidden!important}
 document.documentElement.classList.add("lwm-booting");
 document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){document.documentElement.classList.remove("lwm-booting")})},{once:true});
 </script>
+<style>
+/* Admin control center refresh */
+#admin{border:1px solid #c6def3!important;background:linear-gradient(155deg,#fff,#f1f8ff)!important;color:#123b63!important;border-radius:22px!important;padding:clamp(12px,2vw,24px)!important;box-shadow:0 14px 36px #174f7b16!important}
+#admin .admin-topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:5px 2px 16px;border-bottom:1px solid #d8e8f6}
+#admin .admin-overview{margin:16px 0 22px;padding:16px;border:1px solid #c6def3;border-radius:18px;background:linear-gradient(125deg,#f8fcff,#e7f3ff)}
+#admin .admin-welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#admin .admin-welcome h2{margin:4px 0;color:#123f6b;font-size:clamp(20px,3vw,28px)}
+#admin .admin-welcome p{margin:0;color:#587895;font-size:13px}
+#admin .admin-live{background:#e4f7ee;color:#13764d;border:1px solid #b8e7d0;padding:7px 11px;border-radius:30px;font-size:11px;font-weight:800}
+#admin .admin-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:17px}
+#admin .admin-metric{min-width:0;padding:13px;border:1px solid #d5e7f6;border-radius:14px;background:#fff;box-shadow:0 4px 12px #174f7b09}
+#admin .admin-metric span,#admin .admin-metric small{display:block;color:#67839d;font-size:11px}
+#admin .admin-metric b{display:block;color:#087fc8;font-size:27px;line-height:1.35;font-weight:900;font-variant-numeric:tabular-nums}
+#admin .admin-metric small{font-size:10px}
+#admin .admin-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+#admin .admin-shortcuts a{display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border:1px solid #c5def2;border-radius:11px;background:#fff;color:#145384;text-decoration:none;font-size:12px;font-weight:800}
+#admin .admin-shortcuts a:hover{background:#e8f4ff;border-color:#82bce8}
+#admin .adminlayout{align-items:start;gap:16px}
+#admin .admin-section{min-width:0;scroll-margin-top:18px;padding:14px;border:1px solid #d4e6f5;border-radius:16px;background:#f8fbff}
+#admin .admin-section h3{margin:0 0 10px;color:#124879}
+#admin .admin-section .item{overflow-wrap:anywhere}
+#admin #analyticsPanel{border:1px solid #c8def2;border-radius:17px;background:#f8fbff}
+#admin #analyticsStats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:850px){#admin .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#admin #analyticsStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#admin .admin-metrics{gap:7px}#admin .admin-metric{padding:10px}#admin .admin-metric b{font-size:23px}#admin .admin-shortcuts a{flex:1 1 calc(50% - 8px);justify-content:center}#admin .admin-section{padding:10px}#admin .adminlayout{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header><div class="wrap"><nav class="topnav">
@@ -378,8 +404,22 @@ document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(fu
 <div class="head"><div><div class="eyebrow">ADMIN CONTROL CENTER</div><h2>دخول الإدارة</h2></div></div>
 <div id="loginPanel"><form id="loginForm" class="grid2"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" required autocomplete="current-password"></div><div class="field full"><button class="btn gold">تسجيل الدخول</button></div></form><div class="status" id="loginStatus"></div></div>
 <div id="adminPanel" class="hidden">
-<div class="row"><b id="adminEmail"></b><button class="btn alt tiny" id="refreshAdmin">تحديث البيانات</button><button class="btn danger tiny" id="logout">خروج</button></div>
-<div class="row"><div class="item">لوحة الإدارة: راجع الطلبات الجديدة واضغط زر واتساب لفتح رسالة جاهزة.</div></div>
+<div class="admin-topbar"><div><b id="adminEmail"></b><div class="muted">مركز إدارة Last War Market</div></div><div class="row"><button class="btn alt tiny" id="refreshAdmin">تحديث البيانات</button><button class="btn danger tiny" id="logout">خروج</button></div></div>
+<section class="admin-overview" aria-label="ملخص الإدارة">
+ <div class="admin-welcome"><div><div class="eyebrow">ADMIN CONTROL CENTER</div><h2>أهلاً بك في لوحة التحكم</h2><p>تابع الإعلانات والطلبات وحركة السوق من مكان واحد.</p></div><div class="admin-live">● لوحة الإدارة نشطة</div></div>
+ <div class="admin-metrics">
+  <article class="admin-metric"><span>إجمالي الإعلانات</span><b id="admTotalListings">—</b><small>كل الحسابات المسجلة</small></article>
+  <article class="admin-metric"><span>بانتظار المراجعة</span><b id="admPendingListings">—</b><small>تحتاج قرار الإدارة</small></article>
+  <article class="admin-metric"><span>إعلانات منشورة</span><b id="admPublishedListings">—</b><small>متاحة أو معروضة</small></article>
+  <article class="admin-metric"><span>تم بيعها</span><b id="admSoldListings">—</b><small>حسابات معلّمة كمباعة</small></article>
+  <article class="admin-metric"><span>طلبات شراء جديدة</span><b id="admNewOrders">—</b><small>تحتاج متابعة</small></article>
+  <article class="admin-metric"><span>عروض أسعار جديدة</span><b id="admNewOffers">—</b><small>بانتظار الرد</small></article>
+  <article class="admin-metric"><span>بلاغات مفتوحة</span><b id="admOpenReports">—</b><small>تحتاج مراجعة</small></article>
+ </div>
+ <nav class="admin-shortcuts" aria-label="أقسام الإدارة">
+  <a href="#adminListingsSection">📦 الإعلانات</a><a href="#adminOrdersSection">🛒 طلبات الشراء</a><a href="#adminOffersSection">💬 عروض الأسعار</a><a href="#adminReportsSection">🚩 البلاغات</a><a href="#analyticsPanel">📊 التحليلات</a><a href="#adminAuditSection">🧾 سجل النشاط</a>
+ </nav>
+</section>
 <section class="panel" id="analyticsPanel">
 <div class="head"><div><div class="eyebrow">SITE PERFORMANCE</div><h2>إحصائيات الموقع</h2><div class="muted">الأرقام تبدأ من وقت تفعيل الإحصائيات</div></div><button class="btn alt tiny" id="refreshAnalytics" type="button">تحديث الإحصائيات</button></div>
 <div class="stats" id="analyticsStats"><div class="item">جاري تحميل الإحصائيات...</div></div>
@@ -387,8 +427,8 @@ document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(fu
 <h3>أكثر الإعلانات مشاهدة وضغطًا — آخر 30 يوم</h3><div id="analyticsTopAds"></div>
 </section>
 <div class="adminlayout">
-<div><h3>الإعلانات</h3><div id="adminListings"></div></div>
-<div><h3>طلبات الشراء</h3><div id="adminOrders"></div></div><div style="grid-column:1/-1"><h3>عروض الأسعار من المشترين</h3><div id="adminOffers">جاري التحميل...</div></div><div style="grid-column:1/-1"><h3>بلاغات الإعلانات</h3><div id="adminReports">جاري التحميل...</div></div><div style="grid-column:1/-1"><h3 id="auditHeading">سجل عمليات الإدارة</h3><div id="adminAudit" class="item">جاري تحميل سجل العمليات...</div></div>
+<div id="adminListingsSection" class="admin-section"><h3>📦 إدارة الإعلانات</h3><div id="adminListings"></div></div>
+<div id="adminOrdersSection" class="admin-section"><h3>🛒 طلبات الشراء</h3><div id="adminOrders"></div></div><div id="adminOffersSection" class="admin-section" style="grid-column:1/-1"><h3>💬 عروض الأسعار من المشترين</h3><div id="adminOffers">جاري التحميل...</div></div><div id="adminReportsSection" class="admin-section" style="grid-column:1/-1"><h3>🚩 بلاغات الإعلانات</h3><div id="adminReports">جاري التحميل...</div></div><div id="adminAuditSection" class="admin-section" style="grid-column:1/-1"><h3 id="auditHeading">🧾 سجل عمليات الإدارة</h3><div id="adminAudit" class="item">جاري تحميل سجل العمليات...</div></div>
 </div>
 </div>
 </section>
@@ -891,14 +931,23 @@ async function loadAdmin(){
  const {data:sellers}=await db.from("seller_private_details").select("profile_id,seller_name,seller_contact,seller_cost,admin_margin,seller_cost_currency");
  const sellerMap=new Map((sellers||[]).map(x=>[x.profile_id,x]));
  const similarMap=findSimilarListings(ps||[]);
+ const adminSet=(id,value)=>{const el=$(id);if(el)el.textContent=Number(value||0).toLocaleString("ar-EG")};
+ adminSet("admTotalListings",(ps||[]).length);
+ adminSet("admPendingListings",(ps||[]).filter(p=>!p.is_published&&!p.is_sold).length);
+ adminSet("admPublishedListings",(ps||[]).filter(p=>p.is_published&&!p.is_sold).length);
+ adminSet("admSoldListings",(ps||[]).filter(p=>p.is_sold).length);
+ adminSet("admNewOrders",(os||[]).filter(o=>o.status==="new").length);
+
  $("adminListings").innerHTML=(ps||[]).map(p=>{const v=sellerMap.get(p.id),similar=similarMap.get(p.id)||[];return `<div class="item"><b>${esc(p.name)}</b><div class="muted">#${esc(p.server)} · ${p.is_published?"منشور":"بانتظار المراجعة"} · ${p.is_verified?"✓ موثّق":"غير موثّق"}</div>${similar.length?`<div class="notice" style="margin:8px 0">⚠ ${currentLang==="en"?"Possible duplicate listing: ":"إعلان مشابه محتمل: "}${similar.map(x=>esc(x.name)+" (#"+esc(x.server)+")").join("، ")} — ${currentLang==="en"?"Review before approval.":"راجع التفاصيل قبل الموافقة."}</div>`:""}<div class="muted">البائع: ${esc(v?.seller_name||"غير متاح")} · ${esc(v?.seller_contact||"")}</div><div class="row"><button class="btn alt tiny" data-review="${p.id}">عرض تفاصيل الحساب</button><a class="btn alt tiny" target="_blank" rel="noopener" href="${adminWhatsApp("طلب بائع جديد في Last War Market\nالإعلان: "+p.name+"\nالسيرفر: "+p.server+"\nالبائع: "+(v?.seller_name||"غير متاح")+"\nتواصل البائع: "+(v?.seller_contact||"غير متاح")+"\nرقم الإعلان: "+p.id)}">واتساب الإدارة</a><button class="btn gold tiny" data-publish="${p.id}" data-value="${!p.is_published}">${p.is_published?"إخفاء الإعلان":"موافقة ونشر"}</button><button class="btn alt tiny" data-feature="${p.id}" data-value="${!p.is_featured}">${p.is_featured?"إلغاء التمييز":"تمييز الإعلان"}</button><button class="btn alt tiny" data-verify="${p.id}" data-value="${!p.is_verified}">${p.is_verified?"إلغاء التوثيق":"✓ توثيق الحساب"}</button><button class="btn alt tiny" data-sold="${p.id}" data-value="${!p.is_sold}">${p.is_sold?"إلغاء تم البيع":"تأكيد تم البيع"}</button>${!p.is_published?`<button class="btn danger tiny" data-delete="${p.id}">حذف الإعلان المرفوض</button>`:""}</div></div>`}).join("")||"لا توجد إعلانات";
  $("adminOrders").innerHTML=(os||[]).map(o=>`<div class="item"><b>طلب #${esc(o.id.slice(0,8))} — ${esc(o.player_profiles?.name||"إعلان")}</b><div class="muted">المشتري: ${esc(o.buyer_name)} · ${esc(o.buyer_contact)}</div><div class="muted">ملاحظات: ${esc(o.buyer_notes||"لا يوجد")}</div><a class="btn alt tiny" target="_blank" rel="noopener" href="${adminWhatsApp("طلب شراء جديد في Last War Market\nالإعلان: "+(o.player_profiles?.name||"إعلان")+"\nالمشتري: "+o.buyer_name+"\nتواصل المشتري: "+o.buyer_contact+"\nالملاحظات: "+(o.buyer_notes||"لا يوجد")+"\nرقم الطلب: "+o.id)}">واتساب الإدارة</a><label>حالة الطلب</label><select data-order="${o.id}"><option value="new" ${o.status==="new"?"selected":""}>جديد</option><option value="reviewing" ${o.status==="reviewing"?"selected":""}>قيد المراجعة</option><option value="accepted" ${o.status==="accepted"?"selected":""}>مقبول</option><option value="completed" ${o.status==="completed"?"selected":""}>مكتمل</option><option value="cancelled" ${o.status==="cancelled"?"selected":""}>ملغي</option></select><button class="btn danger tiny" type="button" data-delete-order="${o.id}">حذف الطلب</button></div>`).join("")||"لا توجد طلبات";
  const {data:offers,error:offerError}=await db.from("market_offers").select("id,profile_id,buyer_name,buyer_contact,offer_price,buyer_notes,status,created_at,player_profiles(name,server,price)").order("created_at",{ascending:false});
  if(offerError)$("adminOffers").textContent="تعذر تحميل عروض الأسعار: "+offerError.message;
  else $("adminOffers").innerHTML=(offers||[]).map(o=>`<div class="item"><b>${esc(o.player_profiles?.name||"إعلان")} — عرض ${Number(o.offer_price).toLocaleString("ar-EG")+" "+(o.offer_currency||"USD")}</b><div class="muted">السعر المطلوب: ${esc(o.player_profiles?.price||"غير محدد")} · السيرفر: ${esc(o.player_profiles?.server||"—")}</div><div class="muted">المشتري: ${esc(o.buyer_name)} · التواصل: ${esc(o.buyer_contact)}</div><div class="muted">ملاحظات: ${esc(o.buyer_notes||"لا يوجد")} · ${esc(new Date(o.created_at).toLocaleString("ar-EG"))}</div><a class="btn alt tiny" target="_blank" rel="noopener" href="${adminWhatsApp("عرض سعر جديد في Last War Market\\nالإعلان: "+(o.player_profiles?.name||"إعلان")+"\\nالسعر المعروض: "+o.offer_price+"\\nالمشتري: "+o.buyer_name+"\\nالتواصل: "+o.buyer_contact)}">واتساب الإدارة</a><label>حالة العرض</label><select data-offer-status="${o.id}"><option value="new" ${o.status==="new"?"selected":""}>جديد</option><option value="reviewing" ${o.status==="reviewing"?"selected":""}>قيد المراجعة</option><option value="accepted" ${o.status==="accepted"?"selected":""}>مقبول</option><option value="rejected" ${o.status==="rejected"?"selected":""}>مرفوض</option></select><button class="btn danger tiny" type="button" data-delete-offer="${o.id}">حذف العرض</button></div>`).join("")||"لا توجد عروض أسعار حتى الآن.";
+ adminSet("admNewOffers",(offers||[]).filter(o=>o.status==="new").length);
  const {data:reports,error:reportsError}=await db.from("listing_reports").select("id,profile_id,reason,details,status,created_at,player_profiles(name,server)").order("created_at",{ascending:false});
  if(reportsError) $("adminReports").textContent="تعذر تحميل البلاغات: "+reportsError.message;
  else $("adminReports").innerHTML=(reports||[]).map(r=>`<div class="item" data-report-item="${r.id}"><b>${esc(r.player_profiles?.name||"إعلان محذوف")} — ${esc(r.reason)}</b><div class="muted">السيرفر: ${esc(r.player_profiles?.server||"—")} · ${esc(new Date(r.created_at).toLocaleString("ar-EG"))}</div><div class="row"><button class="btn alt tiny" type="button" data-report-details="${r.id}">عرض التفاصيل</button><button class="btn danger tiny" type="button" data-report-delete="${r.id}">حذف البلاغ</button></div><div class="report-full-details hidden"><div><b>سبب البلاغ:</b> ${esc(r.reason)}</div><div><b>التفاصيل:</b> ${esc(r.details||"لم يضف المبلّغ تفاصيل إضافية")}</div><div><b>رقم الإعلان:</b> ${esc(r.profile_id)}</div><div><b>تاريخ البلاغ:</b> ${esc(new Date(r.created_at).toLocaleString("ar-EG"))}</div></div><label>حالة البلاغ</label><select data-report-status="${r.id}"><option value="new" ${r.status==="new"?"selected":""}>جديد</option><option value="reviewing" ${r.status==="reviewing"?"selected":""}>قيد المراجعة</option><option value="resolved" ${r.status==="resolved"?"selected":""}>تمت المعالجة</option><option value="dismissed" ${r.status==="dismissed"?"selected":""}>غير صحيح</option></select></div>`).join("")||"لا توجد بلاغات حتى الآن.";
+ adminSet("admOpenReports",(reports||[]).filter(r=>!["resolved","dismissed"].includes(r.status)).length);
  const {data:audit,error:auditError}=await db.from("admin_activity_log").select("id,actor_user_id,action,table_name,record_id,changed_fields,created_at").order("created_at",{ascending:false}).limit(100);
  if(auditError) $("adminAudit").textContent="تعذر تحميل سجل العمليات: "+auditError.message;
  else $("adminAudit").innerHTML=(audit||[]).map(x=>{const names={player_profiles:"الإعلانات",market_orders:"طلبات الشراء",market_offers:"عروض الأسعار",listing_reports:"البلاغات"};const verbs={insert:"إضافة",update:"تعديل",delete:"حذف"};const changed=Array.isArray(x.changed_fields)&&x.changed_fields.length?"الحقول: "+x.changed_fields.join("، "):"رقم السجل: "+(x.record_id||"—");return '<div class="item"><b>'+esc(verbs[x.action]||x.action)+" — "+esc(names[x.table_name]||x.table_name)+'</b><div class="muted">'+esc(changed)+" · "+esc(new Date(x.created_at).toLocaleString("ar-EG"))+" · المشرف: "+esc(x.actor_user_id?x.actor_user_id.slice(0,8):"غير معروف")+'</div></div>'}).join("")||"لا توجد عمليات مسجلة بعد.";
