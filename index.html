@@ -457,10 +457,13 @@ ru:{theme:"Светлая / тёмная тема",browse:"Объявления"
 de:{theme:"Hell- / Dunkelmodus",browse:"Angebote ansehen",sell:"Konto verkaufen",title:"Verfügbare Konten",subtitle:"Geprüfte Angebote",fav:"Favoriten ♥",search:"Name oder Server suchen",server:"Server",add:"Anzeige senden",buytitle:"Kaufanfrage",buyhelp:"Deine Daten werden dem Verkäufer nicht gezeigt",admin:"Admin-Anmeldung",login:"Anmelden",refresh:"Aktualisieren",logout:"Abmelden",buy:"Kaufen",save:"Speichern ♥",remove:"Entfernen ♥",none:"Keine passenden Angebote.",power:"Macht",hq:"HQ-Stufe",price:"Preis",heroes:"Helden",contact:"Kontakt",submit:"Zur Prüfung senden",buySend:"Anfrage senden",safe:"Keine Passwörter oder Wiederherstellungscodes hochladen."},
 pt:{theme:"Modo claro / escuro",browse:"Ver anúncios",sell:"Vender conta",title:"Contas disponíveis",subtitle:"Anúncios revisados",fav:"Favoritos ♥",search:"Buscar nome ou servidor",server:"Servidor",add:"Enviar anúncio",buytitle:"Pedido de compra",buyhelp:"Seus dados não serão mostrados ao vendedor",admin:"Login admin",login:"Entrar",refresh:"Atualizar",logout:"Sair",buy:"Comprar",save:"Salvar ♥",remove:"Remover ♥",none:"Nenhum anúncio encontrado.",power:"Poder",hq:"Nível HQ",price:"Preço",heroes:"Heróis",contact:"Contato",submit:"Enviar para análise",buySend:"Enviar pedido",safe:"Não envie senhas nem códigos de recuperação."},
 zh:{theme:"浅色 / 深色模式",browse:"浏览商品",sell:"出售账号",title:"可用账号",subtitle:"管理员审核后的商品",fav:"收藏 ♥",search:"搜索名称或服务器",server:"服务器",add:"提交商品",buytitle:"购买请求",buyhelp:"卖家看不到您的信息",admin:"管理员登录",login:"登录",refresh:"刷新",logout:"退出",buy:"购买",save:"收藏 ♥",remove:"取消收藏 ♥",none:"没有匹配商品。",power:"战力",hq:"HQ 等级",price:"价格",heroes:"英雄",contact:"联系方式",submit:"提交审核",buySend:"提交购买请求",safe:"请勿上传密码或找回代码。仅上传公开图片。"}};
+const supportedLanguages=["ar","en","tr","fr","es","ru","de","pt","zh"];
 const savedLang=localStorage.getItem("lwm_lang")||"ar";
-let currentLang=localStorage.getItem("lwm_lang_manual")==="1"?savedLang:((navigator.language||"en").slice(0,2).toLowerCase() in {ar:1,en:1,tr:1,fr:1,es:1,ru:1,de:1,pt:1,zh:1}?(navigator.language||"en").slice(0,2).toLowerCase():"en"),currentCurrency=localStorage.getItem("lwm_currency")||"USD",fxRates={};
+const browserLanguages=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"en"]).map(v=>String(v).slice(0,2).toLowerCase());
+const browserPreferredLang=browserLanguages.find(v=>supportedLanguages.includes(v))||null;
+let currentLang=localStorage.getItem("lwm_lang_manual")==="1"&&supportedLanguages.includes(savedLang)?savedLang:(browserPreferredLang||"en"),currentCurrency=localStorage.getItem("lwm_currency")||"USD",fxRates={};
 async function autoSelectLanguageByCountry(){
- if(localStorage.getItem("lwm_lang_manual")==="1")return;
+ if(localStorage.getItem("lwm_lang_manual")==="1"||browserPreferredLang)return;
  const countryLanguages={
   EG:"ar",SA:"ar",AE:"ar",QA:"ar",KW:"ar",BH:"ar",OM:"ar",YE:"ar",IQ:"ar",JO:"ar",LB:"ar",SY:"ar",PS:"ar",MA:"ar",DZ:"ar",TN:"ar",LY:"ar",SD:"ar",MR:"ar",SO:"ar",DJ:"ar",KM:"ar",
   TR:"tr",FR:"fr",ES:"es",RU:"ru",DE:"de",AT:"de",PT:"pt",BR:"pt",CN:"zh",TW:"zh",HK:"zh",MO:"zh"
@@ -471,7 +474,7 @@ async function autoSelectLanguageByCountry(){
   const location=await response.json();
   if(location.success!==true||!location.country_code)throw new Error("Country lookup failed");
   const detected=countryLanguages[String(location.country_code).toUpperCase()]||"en";
-  if(detected!==currentLang){currentLang=detected;localStorage.setItem("lwm_lang",currentLang);$("languageSelect").value=currentLang;applyLanguage();}
+  if(supportedLanguages.includes(detected)&&detected!==currentLang){currentLang=detected;localStorage.setItem("lwm_lang",currentLang);$("languageSelect").value=currentLang;applyLanguage();}
  }catch(error){console.warn("Automatic language detection unavailable; using browser language.",error);}
 }
 
