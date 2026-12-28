@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Private and utility views are not search landing pages
+Disallow: /*?admin=1
+Disallow: /*?account=1
+Disallow: /*?add=1
+
+Sitemap: https://last-war-market.mosttafa1836.workers.dev/sitemap.xml
