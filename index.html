@@ -792,25 +792,30 @@ $("publicCards").addEventListener("click",async e=>{
  const url=location.origin+location.pathname+"?listing="+encodeURIComponent(p.id);
  try{if(navigator.share)await navigator.share({title:"Last War Market - "+p.name,text:"شاهد الحساب المعروض للبيع",url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert("تم نسخ رابط الإعلان")}else prompt("انسخ رابط الإعلان",url)}catch(err){if(err.name!=="AbortError")alert("تعذر مشاركة الرابط")}
 },true);
-// Reliable purchase-button handling: capture the click before other card handlers.
+// Direct WhatsApp purchase request: open a prefilled message for the selected listing.
 $("publicCards").addEventListener("click",e=>{
  const buyButton=e.target.closest("button[data-buy]");
  if(!buyButton)return;
  e.preventDefault();
- e.stopPropagation();
+ e.stopImmediatePropagation();
  const listingId=buyButton.dataset.buy;
  trackEvent("ad_click",listingId);
  const listing=listings.find(p=>p.id===listingId);
- if(!listing){msg("buyerStatus","تعذر تحديد الحساب. حدّث الصفحة وحاول مرة أخرى.");return;}
- if(listing.is_sold){msg("buyerStatus","هذا الحساب تم بيعه بالفعل.");return;}
- $("buyerListing").value=listing.id;
- const buyerPanel=$("buyerForm").closest("section");
- document.body.classList.add("purchase-open");
- buyerPanel.hidden=false;
- buyerPanel.style.setProperty("display","block","important");
- buyerPanel.scrollIntoView({behavior:"smooth",block:"center"});
- $("buyerName").focus({preventScroll:true});
- msg("buyerStatus","تم اختيار الحساب: "+listing.name+" — أكمل بياناتك لإرسال الطلب.",true);
+ if(!listing){alert("تعذر تحديد الحساب. حدّث الصفحة وحاول مرة أخرى.");return;}
+ if(listing.is_sold){alert("هذا الحساب تم بيعه بالفعل.");return;}
+ const listingUrl=location.origin+location.pathname+"?listing="+encodeURIComponent(listing.id);
+ const message=[
+  "🛒 طلب شراء جديد — Last War Market",
+  "اسم الحساب: "+listing.name,
+  "رقم الإعلان: "+listing.id,
+  "السيرفر: "+listing.server,
+  "القوة: "+listing.power+"M",
+  "مستوى HQ: "+listing.base_level,
+  "السعر: "+(listing.price?listing.price+" "+(listing.price_currency||""):"غير محدد"),
+  "رابط الإعلان: "+listingUrl,
+  "أرغب في شراء هذا الحساب."
+ ].join("\n");
+ window.open(adminWhatsApp(message),"_blank","noopener");
 },true);
 
 $("publicCards").addEventListener("click",e=>{
