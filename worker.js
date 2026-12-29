@@ -2,6 +2,11 @@ const SITE_URL = "https://last-war-market.mosttafa1836.workers.dev";
 const SUPABASE_URL = "https://xsuzedynojpxorrkklur.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_tUrTyrqgJapxTrbiE61q2w_lZqYUfMU";
 
+const headers = {
+  apikey: SUPABASE_ANON_KEY,
+  Authorization: "Bearer " + SUPABASE_ANON_KEY
+};
+
 function xmlEscape(value) {
   return String(value ?? "").replace(/[<>&'"]/g, char => ({
     "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;"
@@ -15,16 +20,20 @@ function htmlEscape(value) {
 async function getPublicListings() {
   const response = await fetch(
     SUPABASE_URL + "/rest/v1/player_profiles?select=id,created_at&is_published=eq.true&is_sold=eq.false&order=created_at.desc",
-    { headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY } }
+    { headers }
   );
   if (!response.ok) throw new Error("Sitemap data unavailable");
   return response.json();
 }
 async function renderListingPage(request, env, id) {
-  const api = await fetch(
-    SUPABASE_URL + "/rest/v1/player_profiles?select=id,name,server,power,base_level,price,price_currency,images,image_url,created_at& id=eq." + encodeURIComponent(id) + "&is_published=eq.true&is_sold=eq.false&limit=1".replace("& id", "&id"),
-    { headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY } }
-  );
+  const query = new URLSearchParams({
+    select: "id,name,server,power,base_level,price,price_currency,images,image_url,created_at",
+    id: "eq." + id,
+    is_published: "eq.true",
+    is_sold: "eq.false",
+    limit: "1"
+  });
+  const api = await fetch(SUPABASE_URL + "/rest/v1/player_profiles?" + query.toString(), { headers });
   if (!api.ok) return env.ASSETS.fetch(request);
   const rows = await api.json();
   const listing = Array.isArray(rows) ? rows[0] : null;
@@ -35,21 +44,28 @@ async function renderListingPage(request, env, id) {
   const description = ("Last War account for sale on server " + (listing.server || "unspecified") +
     ". Power " + (listing.power ?? "unspecified") + "M, HQ level " +
     (listing.base_level ?? "unspecified") + ". Contact Last War Market to request a purchase.").slice(0, 300);
-  const asset = await env.ASSETS.fetch(new Request(new URL("/", request.url), request));
+  const assetRequest = new Request(new URL("/", request.url), {
+    method: "GET",
+    headers: request.headers
+  });
+  const asset = await env.ASSETS.fetch(assetRequest);
   if (!asset.ok) return asset;
   let html = await asset.text();
-  const replaceMeta = (selector, tag) => {
-    const escaped = tag.replace(/[$()*+.?[\\\]^{|}]/g, "\\$&");
-    html = html.replace(new RegExp("<" + escaped + "\\b[^>]*>", "i"), selector);
-  };
-  const titleTag = "<title>" + htmlEscape(title) + "</title>";
-  html = html.replace(/<title>[^<]*<\\/title>/i, titleTag);
-  replaceMeta('<meta name="description" content="' + htmlEscape(description) + '">', "meta name=\"description\"");
-  html = html.replace(/<link rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + htmlEscape(canonical) + '">');
-  html = html.replace(/<meta property="og:title"[^>]*>/i, '<meta property="og:title" content="' + htmlEscape(title) + '">');
-  html = html.replace(/<meta property="og:description"[^>]*>/i, '<meta property="og:description" content="' + htmlEscape(description) + '">');
-  html = html.replace(/<meta property="og:url"[^>]*>/i, '<meta property="og:url" content="' + htmlEscape(canonical) + '">');
-  const images = Array.isArray(listing.images) && listing.images.length ? listing.images : (listing.image_url ? [listing.image_url] : []);
+
+  html = html.replace(/<title>[^<]*<\/title>/i, "<title>" + htmlEscape(title) + "</title>");
+  html = html.replace(/<meta name="description"[^>]*>/i,
+    '<meta name="description" content="' + htmlEscape(description) + '">');
+  html = html.replace(/<link rel="canonical"[^>]*>/i,
+    '<link rel="canonical" href="' + htmlEscape(canonical) + '">');
+  html = html.replace(/<meta property="og:title"[^>]*>/i,
+    '<meta property="og:title" content="' + htmlEscape(title) + '">');
+  html = html.replace(/<meta property="og:description"[^>]*>/i,
+    '<meta property="og:description" content="' + htmlEscape(description) + '">');
+  html = html.replace(/<meta property="og:url"[^>]*>/i,
+    '<meta property="og:url" content="' + htmlEscape(canonical) + '">');
+
+  const images = Array.isArray(listing.images) && listing.images.length
+    ? listing.images : (listing.image_url ? [listing.image_url] : []);
   const structured = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -66,7 +82,8 @@ async function renderListingPage(request, env, id) {
     } : undefined
   };
   html = html.replace("</head>", '<script type="application/ld+json">' +
-    JSON.stringify(structured).replace(/</g, "\\u003c") + "</script>\\n</head>");
+    JSON.stringify(structured).replace(/</g, "\\u003c") + "</script>\n</head>");
+
   return new Response(request.method === "HEAD" ? null : html, {
     status: 200,
     headers: {
@@ -94,15 +111,15 @@ export default {
             priority: "0.7"
           }))
         ];
-        const body = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' +
-          entries.map(item => "  <url>\\n" +
-            "    <loc>" + xmlEscape(item.loc) + "</loc>\\n" +
-            (item.lastmod ? "    <lastmod>" + item.lastmod + "</lastmod>\\n" : "") +
-            "    <changefreq>weekly</changefreq>\\n" +
-            "    <priority>" + item.priority + "</priority>\\n" +
-            "  </url>").join("\\n") +
-          "\\n</urlset>";
+        const body = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+          entries.map(item => "  <url>\n" +
+            "    <loc>" + xmlEscape(item.loc) + "</loc>\n" +
+            (item.lastmod ? "    <lastmod>" + item.lastmod + "</lastmod>\n" : "") +
+            "    <changefreq>weekly</changefreq>\n" +
+            "    <priority>" + item.priority + "</priority>\n" +
+            "  </url>").join("\n") +
+          "\n</urlset>";
         return new Response(request.method === "HEAD" ? null : body, {
           status: 200,
           headers: {
