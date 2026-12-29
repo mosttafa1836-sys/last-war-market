@@ -856,7 +856,8 @@ function updateListingSeo(p){
 }
 function openListingFromUrl(){
  const id=new URLSearchParams(location.search).get("listing");if(!id||!listings.length)return;
- const p=listings.find(x=>x.id===id);if(!p)return;
+ const p=listings.find(x=>x.id===id);if(!p||p.is_sold){restoreHomeSeo();return;}
+ const summary=document.getElementById("seoListingSummary");if(summary)summary.hidden=true;
  const button=document.querySelector('[data-details="'+CSS.escape(id)+'"]');
  if(button){button.click();return}
 }
