@@ -136,7 +136,7 @@ export default {
           }
         });
       } catch {
-        return env.ASSETS.fetch(request);
+        return new Response("Sitemap temporarily unavailable", { status: 503, headers: { "X-Robots-Tag": "noindex", "Cache-Control": "no-store" } });
       }
     }
     const listingId = url.searchParams.get("listing");
