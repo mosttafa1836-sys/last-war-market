@@ -154,14 +154,14 @@ export default {
         });
       } catch (error) {
         console.error("Sitemap generation failed; serving a valid homepage-only fallback:", error);
-        const fallbackBody = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' +
-          '  <url>\\n' +
-          '    <loc>' + xmlEscape(SITE_URL + "/") + '</loc>\\n' +
-          '    <lastmod>' + new Date().toISOString().slice(0, 10) + '</lastmod>\\n' +
-          '    <changefreq>weekly</changefreq>\\n' +
-          '    <priority>1.0</priority>\\n' +
-          '  </url>\\n' +
+        const fallbackBody = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+          '  <url>\n' +
+          '    <loc>' + xmlEscape(SITE_URL + "/") + '</loc>\n' +
+          '    <lastmod>' + new Date().toISOString().slice(0, 10) + '</lastmod>\n' +
+          '    <changefreq>weekly</changefreq>\n' +
+          '    <priority>1.0</priority>\n' +
+          '  </url>\n' +
           '</urlset>';
         return new Response(request.method === "HEAD" ? null : fallbackBody, {
           status: 200,
