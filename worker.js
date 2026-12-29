@@ -34,10 +34,10 @@ async function renderListingPage(request, env, id) {
     limit: "1"
   });
   const api = await fetch(SUPABASE_URL + "/rest/v1/player_profiles?" + query.toString(), { headers });
-  if (!api.ok) return env.ASSETS.fetch(request);
+  if (!api.ok) return new Response("Listing temporarily unavailable", { status: 503, headers: { "Cache-Control": "no-store" } });
   const rows = await api.json();
   const listing = Array.isArray(rows) ? rows[0] : null;
-  if (!listing) return env.ASSETS.fetch(request);
+  if (!listing) return new Response("Listing not found", { status: 404, headers: { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" } });
 
   const canonical = SITE_URL + "/?listing=" + encodeURIComponent(listing.id);
   const title = (listing.name || "Last War account") + " | Server " + (listing.server || "—") + " | Last War Market";
