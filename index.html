@@ -615,7 +615,7 @@ function toggleCompare(id){
 }
 function listingCard(p){
  const imgs=photoList(p);
- return `<article class="card ${p.is_featured?"featured-card":""}"><div class="gallery" aria-label="صور الإعلان">${imgs.length?imgs.map((u,i)=>`<img src="${esc(u)}" alt="صورة الإعلان ${i+1}" loading="lazy" draggable="false">`).join(""):"<div class='empty'>No photos</div>"}${imgs.length>1?`<span class="gallery-count">1 / ${imgs.length}</span><span class="gallery-hint">اسحب لعرض باقي الصور ←</span>`:""}</div><div class="body"><h3>${esc(p.name)} ${p.is_verified?'<span class="verified-tag" title="تمت مراجعة الحساب بواسطة الإدارة">✓ حساب موثّق</span>':""} ${p.is_featured?'<span class="feature-tag">مميز</span>':""} ${p.is_sold?'<span class="sold-tag">تم البيع</span>':""} ${p.is_negotiable?'<span class="feature-tag">قابل للتفاوض</span>':""}</h3><div class="muted">Listing #${esc(p.id.slice(0,8))} · ${tr("server")} ${esc(p.server)}</div><div class="muted seller-rating">${p.review_count?`★ ${Number(p.avg_rating).toFixed(1)} / 5 · ${p.review_count} تقييم`:"لا توجد تقييمات بعد"}</div><div class="stats"><div class="stat"><span>${tr("power")}</span><b>${esc(p.power)}M</b></div><div class="stat"><span>${tr("hq")}</span><b>${esc(p.base_level)}</b></div><div class="stat"><span>${tr("price")}</span><b>${displayPrice(p)}</b></div><div class="stat"><span>${tr("heroes")}</span><b>${esc(p.heroes||"غير محدد")}</b></div></div><p class="muted">${esc(p.gear||"")}</p><div class="row"><button class="btn alt tiny" data-details="${esc(p.id)}">تفاصيل الحساب</button><button class="btn alt tiny" data-compare="${esc(p.id)}">${compareIds.includes(p.id)?"✓ تم الاختيار":"⚖ قارن الحساب"}</button><button class="btn gold tiny" data-buy="${esc(p.id)}">${tr("buy")}</button><button class="btn alt tiny" data-offer="${esc(p.id)}">اعرض سعرك</button><button class="btn alt tiny" data-fav="${esc(p.id)}">${favs().includes(p.id)?tr("remove"):tr("save")}</button><button class="btn alt tiny" data-share="${esc(p.id)}">مشاركة الإعلان</button><button class="btn alt tiny" data-report="${esc(p.id)}">⚑ إبلاغ</button></div></div></article>`;
+ return `<article class="card ${p.is_featured?"featured-card":""}"><div class="gallery" aria-label="صور الإعلان">${imgs.length?imgs.map((u,i)=>`<img src="${esc(u)}" alt="صورة الإعلان ${i+1}" loading="lazy" draggable="false">`).join(""):"<div class='empty'>No photos</div>"}${imgs.length>1?`<span class="gallery-count">1 / ${imgs.length}</span><span class="gallery-hint">اسحب لعرض باقي الصور ←</span>`:""}</div><div class="body"><h3>${esc(p.name)} ${p.is_verified?'<span class="verified-tag" title="تمت مراجعة الحساب بواسطة الإدارة">✓ حساب موثّق</span>':""} ${p.is_featured?'<span class="feature-tag">مميز</span>':""} ${p.is_sold?'<span class="sold-tag">تم البيع</span>':""} ${p.is_negotiable?'<span class="feature-tag">قابل للتفاوض</span>':""}</h3><div class="muted">Listing #${esc(p.id.slice(0,8))} · ${tr("server")} ${esc(p.server)}</div><div class="muted seller-rating">${p.review_count?`★ ${Number(p.avg_rating).toFixed(1)} / 5 · ${p.review_count} تقييم`:"لا توجد تقييمات بعد"}</div><div class="stats"><div class="stat"><span>${tr("power")}</span><b>${esc(p.power)}M</b></div><div class="stat"><span>${tr("hq")}</span><b>${esc(p.base_level)}</b></div><div class="stat"><span>${tr("price")}</span><b>${displayPrice(p)}</b></div><div class="stat"><span>${tr("heroes")}</span><b>${esc(p.heroes||"غير محدد")}</b></div></div><p class="muted">${esc(p.gear||"")}</p><div class="row"><a class="btn alt tiny" data-details="${esc(p.id)}" href="/?listing=${encodeURIComponent(p.id)}">تفاصيل الحساب</a><button class="btn alt tiny" data-compare="${esc(p.id)}">${compareIds.includes(p.id)?"✓ تم الاختيار":"⚖ قارن الحساب"}</button><button class="btn gold tiny" data-buy="${esc(p.id)}">${tr("buy")}</button><button class="btn alt tiny" data-offer="${esc(p.id)}">اعرض سعرك</button><button class="btn alt tiny" data-fav="${esc(p.id)}">${favs().includes(p.id)?tr("remove"):tr("save")}</button><button class="btn alt tiny" data-share="${esc(p.id)}">مشاركة الإعلان</button><button class="btn alt tiny" data-report="${esc(p.id)}">⚑ إبلاغ</button></div></div></article>`;
 }
 function render(){
  const q=$("search").value.trim().toLowerCase(),s=$("serverFilter").value.trim().toLowerCase(),pb=$("powerFilter").value,hb=$("hqFilter").value,fs=favs();
@@ -655,7 +655,7 @@ async function loadAnalytics(){
  top.innerHTML=ads.length?ads.map((x,i)=>'<div class="item"><b>'+(i+1)+'. '+esc(x.name)+'</b><div class="muted">السيرفر '+esc(x.server)+' · المشاهدات: '+Number(x.views).toLocaleString("ar-EG")+' · ضغطات الشراء: '+Number(x.clicks).toLocaleString("ar-EG")+'</div></div>').join(""):'لا توجد مشاهدات للإعلانات حتى الآن.';
 }
 
-async function loadPublic(){const {data,error}=await db.from("player_profiles").select("id,name,server,power,base_level,heroes,gear,image_url,images,price,price_currency,is_published,is_featured,is_sold,is_negotiable,is_verified,created_at").eq("is_published",true).order("is_featured",{ascending:false}).order("created_at",{ascending:false});if(error){$("publicCards").innerHTML='<div class="empty">تعذر تحميل الإعلانات. تأكد من تطبيق تحديث قاعدة البيانات.</div>';return}listings=data||[];const {data:reviews}=await db.from("seller_reviews").select("profile_id,rating");const reviewMap=new Map();(reviews||[]).forEach(r=>{const x=reviewMap.get(r.profile_id)||{sum:0,count:0};x.sum+=Number(r.rating);x.count++;reviewMap.set(r.profile_id,x)});listings.forEach(p=>{const x=reviewMap.get(p.id)||{sum:0,count:0};p.review_count=x.count;p.avg_rating=x.count?x.sum/x.count:0});render()}
+async function loadPublic(){const {data,error}=await db.from("player_profiles").select("id,name,server,power,base_level,heroes,gear,image_url,images,price,price_currency,is_published,is_featured,is_sold,is_negotiable,is_verified,created_at").eq("is_published",true).order("is_featured",{ascending:false}).order("created_at",{ascending:false});if(error){$("publicCards").innerHTML='<div class="empty">تعذر تحميل الإعلانات. تأكد من تطبيق تحديث قاعدة البيانات.</div>';return}listings=data||[];const {data:reviews}=await db.from("seller_reviews").select("profile_id,rating");const reviewMap=new Map();(reviews||[]).forEach(r=>{const x=reviewMap.get(r.profile_id)||{sum:0,count:0};x.sum+=Number(r.rating);x.count++;reviewMap.set(r.profile_id,x)});listings.forEach(p=>{const x=reviewMap.get(p.id)||{sum:0,count:0};p.review_count=x.count;p.avg_rating=x.count?x.sum/x.count:0});render();openListingFromUrl()}
 async function uploadImages(files){
  const urls=[];for(const f of files){if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw Error("نوع صورة غير مدعوم");if(f.size>5*1024*1024)throw Error("حجم الصورة أكبر من 5MB");const ext=f.type==="image/png"?"png":f.type==="image/webp"?"webp":"jpg";const path=`pending/${crypto.randomUUID()}.${ext}`;const {error}=await db.storage.from("player-photos").upload(path,f,{contentType:f.type,upsert:false});if(error)throw error;const {data}=db.storage.from("player-photos").getPublicUrl(path);urls.push(data.publicUrl)}return urls;
 }
@@ -810,6 +810,9 @@ document.addEventListener("click",e=>{
 });
 window.addEventListener("popstate",()=>{
  const params=new URLSearchParams(location.search);
+ if(params.get("listing")===""){restoreHomeSeo();return;}
+ if(params.has("listing")){openListingFromUrl();return;}
+ if($("detailDialog")?.open)$("detailDialog").close();restoreHomeSeo();
  if(params.get("add")==="1"){document.body.classList.remove("account-mode");$("accountPage").style.display="none";activateAddMode();return;}
  if(params.get("account")==="1"){
   document.body.classList.remove("add-mode");document.documentElement.classList.remove("add-page");document.body.classList.add("account-mode");$("accountPage").style.display="block";
@@ -824,7 +827,40 @@ if(new URLSearchParams(location.search).get("add")==="1")activateAddMode();
 const adminMode=new URLSearchParams(location.search).get("admin")==="1";
 if(adminMode){document.body.classList.add("admin-mode");document.title="Last War Market — Admin";$("backHome").style.display="inline-flex";$("admin").scrollIntoView();}else{$("backHome").style.display="none";}
 let detailListing=null;
-$("closeDetails").addEventListener("click",()=>$("detailDialog").close());
+function setMeta(selector,attribute,value){const el=document.querySelector(selector);if(el)el.setAttribute(attribute,value)}
+function restoreHomeSeo(){
+ document.title="Last War Market | بيع وشراء حسابات Last War";
+ setMeta('meta[name="description"]',"content","Last War Market سوق بيع وشراء حسابات لعبة Last War. تصفح الحسابات حسب السيرفر والقوة ومستوى HQ، واطلب الشراء من خلال إدارة الموقع.");
+ setMeta('link[rel="canonical"]',"href","https://last-war-market.mosttafa1836.workers.dev/");
+ setMeta('meta[property="og:title"]',"content","Last War Market | بيع وشراء حسابات Last War");
+ setMeta('meta[property="og:description"]',"content","تصفح حسابات Last War المعروضة للبيع حسب السيرفر والقوة ومستوى HQ، واطلب الشراء عبر إدارة الموقع.");
+ setMeta('meta[property="og:url"]',"content","https://last-war-market.mosttafa1836.workers.dev/");
+ const schema=document.getElementById("listingStructuredData");if(schema)schema.remove();
+}
+function updateListingSeo(p){
+ const base="https://last-war-market.mosttafa1836.workers.dev/";
+ const url=base+"?listing="+encodeURIComponent(p.id);
+ const title=(p.name||"حساب Last War")+" | السيرفر "+(p.server||"—")+" | Last War Market";
+ const desc=("حساب Last War للبيع على السيرفر "+(p.server||"غير محدد")+". القوة "+(p.power??"غير محدد")+"M، مستوى HQ "+(p.base_level??"غير محدد")+". اطلب الشراء عبر إدارة Last War Market.").slice(0,300);
+ document.title=title;
+ setMeta('meta[name="description"]',"content",desc);
+ setMeta('link[rel="canonical"]',"href",url);
+ setMeta('meta[property="og:title"]',"content",title);
+ setMeta('meta[property="og:description"]',"content",desc);
+ setMeta('meta[property="og:url"]',"content",url);
+ setMeta('meta[property="og:type"]',"content","product");
+ let schema=document.getElementById("listingStructuredData");
+ if(!schema){schema=document.createElement("script");schema.id="listingStructuredData";schema.type="application/ld+json";document.head.appendChild(schema)}
+ const images=photoList(p);
+ schema.textContent=JSON.stringify({"@context":"https://schema.org","@type":"WebPage","name":title,"description":desc,"url":url,"inLanguage":"ar","about":{"@type":"Thing","name":"Last War game account"},"primaryImageOfPage":images[0]?{"@type":"ImageObject","contentUrl":images[0]}:undefined});
+}
+function openListingFromUrl(){
+ const id=new URLSearchParams(location.search).get("listing");if(!id||!listings.length)return;
+ const p=listings.find(x=>x.id===id);if(!p)return;
+ const button=document.querySelector('[data-details="'+CSS.escape(id)+'"]');
+ if(button){button.click();return}
+}
+$("closeDetails").addEventListener("click",()=>{$("detailDialog").close();if(new URLSearchParams(location.search).has("listing"))history.pushState({},"",location.pathname);restoreHomeSeo()});
 $("closeOffer").addEventListener("click",()=>$("offerDialog").close());
 $("publicCards").addEventListener("click",e=>{
  const b=e.target.closest("button[data-compare]");if(!b)return;
@@ -891,7 +927,11 @@ $("publicCards").addEventListener("click",e=>{
 $("publicCards").addEventListener("click",e=>{
  const d=e.target.closest("[data-details]");
  if(!d)return;
+ e.preventDefault();
  detailListing=listings.find(p=>p.id===d.dataset.details);if(!detailListing)return;
+ const detailUrl=location.origin+location.pathname+"?listing="+encodeURIComponent(detailListing.id);
+ if(location.search!==new URL(detailUrl).search)history.pushState({listing:detailListing.id},"",detailUrl);
+ updateListingSeo(detailListing);
  const p=detailListing,imgs=photoList(p);
  $("detailTitle").textContent=p.name;
  let activePhoto=0;
