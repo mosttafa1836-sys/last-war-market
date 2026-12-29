@@ -18,12 +18,29 @@ function htmlEscape(value) {
   })[char]);
 }
 async function getPublicListings() {
-  const response = await fetch(
-    SUPABASE_URL + "/rest/v1/player_profiles?select=id,created_at&is_published=eq.true&is_sold=eq.false&order=created_at.desc",
-    { headers }
-  );
-  if (!response.ok) throw new Error("Sitemap data unavailable");
-  return response.json();
+  const endpoint = SUPABASE_URL +
+    "/rest/v1/player_profiles?select=id,created_at&is_published=eq.true&is_sold=eq.false&order=created_at.desc";
+  let lastError;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const response = await fetch(endpoint, {
+        method: "GET",
+        headers: { ...headers, Accept: "application/json" }
+      });
+      if (!response.ok) {
+        const detail = (await response.text()).slice(0, 300);
+        throw new Error("Supabase returned " + response.status + ": " + detail);
+      }
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error("Supabase returned an invalid listing response");
+      return rows.filter(item => item && /^[0-9a-f-]{36}$/i.test(String(item.id || "")));
+    } catch (error) {
+      lastError = error;
+      console.error("Sitemap listing fetch failed (attempt " + attempt + "):", error);
+      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 400));
+    }
+  }
+  throw lastError || new Error("Sitemap data unavailable");
 }
 async function renderListingPage(request, env, id) {
   const query = new URLSearchParams({
@@ -135,8 +152,26 @@ export default {
             "X-Content-Type-Options": "nosniff"
           }
         });
-      } catch {
-        return new Response("Sitemap temporarily unavailable", { status: 503, headers: { "X-Robots-Tag": "noindex", "Cache-Control": "no-store" } });
+      } catch (error) {
+        console.error("Sitemap generation failed; serving a valid homepage-only fallback:", error);
+        const fallbackBody = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' +
+          '  <url>\\n' +
+          '    <loc>' + xmlEscape(SITE_URL + "/") + '</loc>\\n' +
+          '    <lastmod>' + new Date().toISOString().slice(0, 10) + '</lastmod>\\n' +
+          '    <changefreq>weekly</changefreq>\\n' +
+          '    <priority>1.0</priority>\\n' +
+          '  </url>\\n' +
+          '</urlset>';
+        return new Response(request.method === "HEAD" ? null : fallbackBody, {
+          status: 200,
+          headers: {
+            "Content-Type": "application/xml; charset=UTF-8",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+            "X-Sitemap-Fallback": "homepage-only"
+          }
+        });
       }
     }
     const listingId = url.searchParams.get("listing");
