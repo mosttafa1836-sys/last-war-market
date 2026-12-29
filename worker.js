@@ -66,6 +66,13 @@ async function renderListingPage(request, env, id) {
 
   const images = Array.isArray(listing.images) && listing.images.length
     ? listing.images : (listing.image_url ? [listing.image_url] : []);
+  const summary = '<section id="seoListingSummary" aria-label="Listing details" style="max-width:1100px;margin:18px auto;padding:18px;border:1px solid #c8def2;border-radius:16px;background:#fff;color:#123b63;font-family:Arial,sans-serif;line-height:1.7">' +
+    (images[0] ? '<img src="' + htmlEscape(images[0]) + '" alt="' + htmlEscape(listing.name || "Last War account") + '" style="width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#edf6ff">' : "") +
+    '<h1>' + htmlEscape(listing.name || "Last War account") + '</h1>' +
+    '<p>Server: ' + htmlEscape(listing.server || "—") + ' · Power: ' + htmlEscape(listing.power ?? "—") + 'M · HQ: ' + htmlEscape(listing.base_level ?? "—") + '</p>' +
+    (listing.price ? '<p>Price: ' + htmlEscape(listing.price) + " " + htmlEscape(listing.price_currency || "USD") + '</p>' : "") +
+    '<p>Purchase requests are handled securely by Last War Market administration.</p></section>';
+  html = html.replace('<main class="wrap">', '<main class="wrap">' + summary);
   const structured = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -137,6 +144,12 @@ export default {
       try { return await renderListingPage(request, env, listingId); }
       catch { return env.ASSETS.fetch(request); }
     }
-    return env.ASSETS.fetch(request);
+    const assetResponse = await env.ASSETS.fetch(request);
+    if (url.searchParams.has("admin") || url.searchParams.has("account") || url.searchParams.has("add")) {
+      const privateHeaders = new Headers(assetResponse.headers);
+      privateHeaders.set("X-Robots-Tag", "noindex, nofollow");
+      return new Response(assetResponse.body, { status: assetResponse.status, statusText: assetResponse.statusText, headers: privateHeaders });
+    }
+    return assetResponse;
   }
 };
